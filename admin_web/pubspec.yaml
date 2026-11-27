@@ -1,0 +1,31 @@
+name: lidolakay_admin
+description: Lido Lakay - Panel Administrasyon Web
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  dio: ^5.7.0
+  socket_io_client: ^3.0.2
+  shared_preferences: ^2.3.3
+  intl: ^0.19.0
+  flutter_dotenv: ^5.2.1
+  google_fonts: ^6.2.1
+  image_picker: ^1.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
+    - assets/images/

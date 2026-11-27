@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLAYER
+  ADMIN
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  BET_LOCK
+  BET_WIN
+  BET_REFUND
+  REFERRAL_BONUS
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
+
+enum PaymentMethod {
+  MONCASH
+  NATCASH
+  SYSTEM
+}
+
+enum MatchStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PawnColor {
+  RED
+  BLUE
+  YELLOW
+  GREEN
+}
+
+model User {
+  id               String           @id @default(uuid())
+  phone            String           @unique
+  email          String?   @unique
+  emailVerified  Boolean   @default(false)
+  xp             Int       @default(0)
+  level          Int       @default(0)
+  wins           Int       @default(0)
+  losses         Int       @default(0)
+  pinHash          String
+  passwordHash     String?
+  country          String?
+  referredByCode   String?
+  emailVerifyCode  String?
+  emailVerifyExp   DateTime?
+  isBlocked        Boolean   @default(false)
+  fullName         String
+  username         String           @unique
+  city             String
+  address          String?
+  birthDate        DateTime
+  avatarUrl        String?
+  role             UserRole         @default(PLAYER)
+  kycStatus        KycStatus        @default(NOT_SUBMITTED)
+  isActive         Boolean          @default(true)
+  isDeleted        Boolean          @default(false)
+  boardTheme       String           @default("royal_blue")
+  appTheme         String           @default("dark_gold")
+  fcmToken         String?
+  referralCode     String           @unique
+  referredById     String?
+  referredBy       User?            @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals        User[]           @relation("UserReferrals")
+  wallet           Wallet?
+  communityMessages CommunityMessage[]
+  kycSubmissions   KycSubmission[]
+  transactions     Transaction[]
+  matchPlayers     MatchPlayer[]
+  wonMatches       Match[]          @relation("MatchWinner")
+  sentMessages     SupportMessage[] @relation("MessageSender")
+  receivedMessages SupportMessage[] @relation("MessageReceiver")
+  notifications    Notification[]
+  dailyBonusClaims DailyBonusClaim[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model Wallet {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance       Decimal  @default(0.00) @db.Decimal(12, 2)
+  lockedBalance Decimal  @default(0.00) @db.Decimal(12, 2)
+  totalWon      Decimal  @default(0.00) @db.Decimal(12, 2)
+  totalWagered  Decimal  @default(0.00) @db.Decimal(12, 2)
+  updatedAt     DateTime @updatedAt
+}
+
+model KycSubmission {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentType    String
+  documentNumber  String
+  idFrontUrl      String
+  selfieUrl       String
+  status          KycStatus @default(PENDING)
+  rejectionReason String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model Transaction {
+  id            String            @id @default(uuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          TransactionType
+  method        PaymentMethod
+  amount        Decimal           @db.Decimal(12, 2)
+  status        TransactionStatus @default(PENDING)
+  externalRef   String?
+  targetPhone   String?
+  proofImageUrl String?
+  adminNote     String?
+  matchId       String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+model Match {
+  id              String        @id @default(uuid())
+  roomCode        String        @unique
+  maxPlayers      Int
+  betAmount       Decimal       @db.Decimal(12, 2)
+  totalPot        Decimal       @db.Decimal(12, 2)
+  platformFee     Decimal       @db.Decimal(12, 2)
+  winnerPayout    Decimal       @db.Decimal(12, 2)
+  status          MatchStatus   @default(WAITING)
+  winnerId        String?
+  winner          User?         @relation("MatchWinner", fields: [winnerId], references: [id])
+  players         MatchPlayer[]
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime      @default(now())
+}
+
+model MatchPlayer {
+  id        String    @id @default(uuid())
+  matchId   String
+  match     Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  color     PawnColor
+  seatIndex Int
+  isWinner  Boolean   @default(false)
+  joinedAt  DateTime  @default(now())
+
+  @@unique([matchId, userId])
+  @@unique([matchId, color])
+}
+
+model SupportMessage {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String?
+  receiver   User?    @relation("MessageReceiver", fields: [receiverId], references: [id])
+  roomUserId String
+  content    String
+  isFromAdmin Boolean @default(false)
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PaymentConfig {
+  id           String        @id @default(uuid())
+  method       PaymentMethod @unique
+  accountName  String
+  accountPhone String
+  isActive     Boolean       @default(true)
+  updatedAt    DateTime      @updatedAt
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+model CommunityMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  room      String   @default("GLOBAL")
+  content   String
+  emoji     String?
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+}
+
+model AdminEvent {
+  id              String   @id @default(uuid())
+  title           String
+  bannerUrl       String?
+  rulesText       String
+  mode            String   @default("FOUR_PLAYER")
+  entryFee        Float
+  prizesJson      String
+  startsAt        DateTime
+  endsAt          DateTime
+  status          String   @default("ACTIVE")
+  resultPosterUrl String?
+  createdAt       DateTime @default(now())
+  completedAt     DateTime?
+
+  entries         AdminEventEntry[]
+}
+
+model AdminEventEntry {
+  id            String     @id @default(uuid())
+  eventId       String
+  event         AdminEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId        String
+  points        Int        @default(0)
+  firstPlaces   Int        @default(0)
+  captures      Int        @default(0)
+  matchesPlayed Int        @default(0)
+  finalRank     Int?
+  prizeWon      Float      @default(0)
+  joinedAt      DateTime   @default(now())
+
+  @@unique([eventId, userId])
+}
+
+model Championship {
+  id                  String   @id @default(uuid())
+  code                String   @unique
+  title               String
+  tierIndex           Int      @default(1)
+  entryFee            Float
+  maxParticipants     Int      @default(160)
+  groupSize           Int      @default(16)
+  poolSize            Int      @default(4)
+  phase               String   @default("REGISTRATION") // REGISTRATION, GROUP_POOLS, GROUP_KNOCKOUT, GOLD_POOLS, GOLD_KNOCKOUT, COMPLETED
+  firstPrize          Float
+  secondPrize         Float
+  thirdPrize          Float
+  internalPlatformCut Float    @default(0)
+  startsAt            DateTime
+  goldStartsAt        DateTime?
+  matchHourUtc        Int      @default(23) // Ex: 23:00 UTC = 7:00 PM Ayiti
+  createdAt           DateTime @default(now())
+  completedAt         DateTime?
+
+  participants        ChampionshipParticipant[]
+  matches             ChampionshipMatch[]
+}
+
+model ChampionshipParticipant {
+  id               String       @id @default(uuid())
+  championshipId   String
+  championship     Championship @relation(fields: [championshipId], references: [id], onDelete: Cascade)
+  userId           String
+  groupNumber      Int          @default(1) // 1..10
+  poolCode         String       @default("A") // A, B, C, D anndan chak gwoup
+  points           Int          @default(0)
+  wins             Int          @default(0)
+  losses           Int          @default(0)
+  pawnsIn          Int          @default(0)
+  pawnsLost        Int          @default(0)
+  qualifiedForGold Boolean      @default(false)
+  goldPoolCode     String?      // G1..G8 pou 32 kalifye yo
+  goldPoints       Int          @default(0)
+  goldWins         Int          @default(0)
+  finalRank        Int?
+  prizeWon         Float        @default(0)
+  ipAddress        String?
+  deviceId         String?
+  joinedAt         DateTime     @default(now())
+
+  @@unique([championshipId, userId])
+  @@index([championshipId, groupNumber, poolCode])
+}
+
+model ChampionshipMatch {
+  id             String       @id @default(uuid())
+  championshipId String
+  championship   Championship @relation(fields: [championshipId], references: [id], onDelete: Cascade)
+  stage          String       // POOL, QUARTER, SEMI, GROUP_FINAL, GOLD_POOL, GOLD_QUARTER, GOLD_SEMI, GOLD_FINAL
+  groupNumber    Int          @default(1)
+  poolCode       String?
+  matchDay       Int          @default(1)
+  scheduledAt    DateTime
+  player1Id      String
+  player2Id      String
+  winnerId       String?
+  p1Score        Int          @default(0)
+  p2Score        Int          @default(0)
+  roomCode       String?
+  status         String       @default("SCHEDULED") // SCHEDULED, LIVE, COMPLETED, FORFEIT
+  reminded30m    Boolean      @default(false)
+  reminded5m     Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([championshipId, stage, groupNumber])
+  @@index([status, scheduledAt])
+}
+model DailyBonusClaim {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streakDay      Int
+  xpAwarded      Int
+  bonusCredit    Decimal  @default(0.00) @db.Decimal(12, 2)
+  claimedDateKey String
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, claimedDateKey])
+  @@index([userId, createdAt])
+}
