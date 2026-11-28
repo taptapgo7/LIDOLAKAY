@@ -5,6 +5,7 @@ import { authMiddleware } from '../middlewares/auth.middleware';
 const router = Router();
 const controller = new AgentController();
 
+router.get('/players/search', (req, res) => controller.searchPlayerByUsername(req, res));
 router.get('/dashboard', authMiddleware, (req, res) => controller.getDashboard(req, res));
 router.get('/transactions', authMiddleware, (req, res) => controller.getTransactions(req, res));
 router.post('/deposit/initiate', authMiddleware, (req, res) => controller.initiateDeposit(req, res));

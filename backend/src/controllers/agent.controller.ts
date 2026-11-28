@@ -7,6 +7,39 @@ const prisma = new PrismaClient();
 const agentService = new AgentService();
 
 export class AgentController {
+// Rechèch jwè pa @username pou ajan otorize (paj Depo / Retrè)
+async searchPlayerByUsername(req: Request, res: Response) {
+try {
+  const raw = String(req.query.username || req.query.q || '').trim();
+  const cleanHandle = raw.startsWith('@') ? raw.slice(1).toLowerCase() : raw.toLowerCase();
+  if (!cleanHandle) {
+    return res.status(400).json({ success: false, message: 'Antre @username jwè a.' });
+  }
+
+  const player = await (prisma as any).user.findFirst({
+    where: {
+      role: 'PLAYER',
+      isDeleted: false,
+      username: { equals: cleanHandle, mode: 'insensitive' },
+    },
+    select: {
+      id: true,
+      username: true,
+      fullName: true,
+      avatarUrl: true,
+    },
+  });
+
+  if (!player) {
+    return res.status(404).json({ success: false, message: 'Yo pa jwenn jwè a.' });
+  }
+
+  return res.json({ success: true, data: player });
+} catch (err: any) {
+  return res.status(400).json({ success: false, message: err.message });
+}
+}
+
   // Dashboard + ti kont komisyon (Jou / Mwa / Ane)
   async getDashboard(req: Request, res: Response) {
     try {
