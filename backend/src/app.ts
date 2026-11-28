@@ -46,29 +46,17 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/kyc', kycRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/wallet', walletRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/cabins', cabinRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/matches', matchRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/support', supportRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/community', communityRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/events', eventRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/championships', championshipRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/bonuses', bonusRoutes);
-app.use('/api/agent', agentRoutes);
 
 app.use(errorMiddleware);
 
