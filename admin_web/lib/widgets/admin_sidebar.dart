@@ -27,6 +27,7 @@ class AdminSidebar extends StatelessWidget {
       {'icon': Icons.emoji_events_rounded, 'label': 'Chanpyona & Poul'},
       {'icon': Icons.card_giftcard_rounded, 'label': 'Bonis & Kominote'},
       {'icon': Icons.meeting_room_rounded, 'label': 'Kabin'},
+      {'icon': Icons.badge_rounded, 'label': 'Ajan Otorize'},
     ];
 
     return Container(

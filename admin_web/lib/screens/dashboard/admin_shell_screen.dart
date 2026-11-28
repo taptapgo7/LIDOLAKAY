@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/admin_auth_provider.dart';
 import '../../widgets/admin_sidebar.dart';
 import '../auth/admin_login_screen.dart';
+import '../agents/authorized_agents_screen.dart';
 import '../cabins/cabins_manage_screen.dart';
 import '../events/admin_events_screen.dart';
 import '../finance/deposits_manage_screen.dart';
@@ -37,6 +38,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
     AdminChampionshipsScreen(),
     AdminCommunityAndBonusesScreen(),
     CabinsManageScreen(),
+    AuthorizedAgentsScreen(),
   ];
 
   @override
