@@ -345,3 +345,101 @@ model DailyBonusClaim {
   @@unique([userId, claimedDateKey])
   @@index([userId, createdAt])
 }
+
+
+enum AgentPlanTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+enum AgentStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  EXPIRED_DOC
+}
+
+enum AgentTxType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum AgentTxStatus {
+  PENDING_OTP
+  PENDING_PIN
+  COMPLETED
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+model AgentPlanConfig {
+  id                     String        @id @default(cuid())
+  tier                   AgentPlanTier @unique
+  labelHt                String
+  totalCapacityHtg       Int
+  initialAppBalanceHtg   Int
+  initialCashBoxHtg      Int
+  maxAppBalanceHtg       Int
+  maxWithdrawalPerTxHtg  Int
+  systemFeeShareRatio    Float         @default(0.5714)
+  agentFeeShareRatio     Float         @default(0.4286)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  agents                 AgentProfile[]
+}
+
+model AgentProfile {
+  id                    String            @id @default(cuid())
+  userId                String            @unique
+  agentCode             String            @unique
+  displayName           String
+  hasExistingBusiness   Boolean           @default(false)
+  businessName          String?
+  legalDocType          String
+  legalDocNumber        String
+  legalDocExpiresAt     DateTime
+  planTier              AgentPlanTier     @default(BRONZE)
+  status                AgentStatus       @default(PENDING)
+  appBalanceHtg         Int               @default(25000)
+  cashBoxBalanceHtg     Int               @default(25000)
+  commissionBalanceHtg  Int               @default(0)
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  plan                  AgentPlanConfig   @relation(fields: [planTier], references: [tier])
+  transactions          AgentTransaction[]
+}
+
+model AgentTransaction {
+  id                    String        @id @default(cuid())
+  referenceCode         String        @unique
+  idempotencyKey        String        @unique
+  agentId               String
+  playerUserId          String
+  playerUsername        String?
+  playerEmail           String?
+  type                  AgentTxType
+  status                AgentTxStatus
+  amountHtg             Int
+  feeHtg                Int           @default(0)
+  totalPlayerDebitHtg   Int
+  systemShareHtg        Int           @default(0)
+  agentCommissionHtg    Int           @default(0)
+  appBalanceBeforeHtg   Int
+  appBalanceAfterHtg    Int
+  cashBoxBeforeHtg      Int
+  cashBoxAfterHtg       Int
+  otpCodeHash           String?
+  otpExpiresAt          DateTime?
+  otpAttempts           Int           @default(0)
+  pinPromptMessage      String?
+  pinExpiresAt          DateTime?
+  completedAt           DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  agent                 AgentProfile  @relation(fields: [agentId], references: [id])
+}
