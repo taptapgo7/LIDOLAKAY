@@ -11,6 +11,7 @@ import 'providers/support_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'screens/onboarding/splash_screen.dart';
 
+import 'services/agent_socket_listener.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
@@ -50,4 +51,22 @@ class LidoLakayApp extends StatelessWidget {
       ),
     );
   }
+}
+/// Inisyalize koutye Socket.IO pop-up PIN retrè ajan an sou mobile_app.
+final AgentSocketListener lidoAgentSocketListener = AgentSocketListener();
+
+void startLidoAgentWithdrawalListener({
+  required String baseUrl,
+  required String playerUserId,
+  required String playerAuthToken,
+  required GlobalKey<NavigatorState> navigatorKey,
+  void Function(Map<String, dynamic> resultData)? onWithdrawalCompleted,
+}) {
+  lidoAgentSocketListener.connect(
+    baseUrl: baseUrl,
+    playerUserId: playerUserId,
+    playerAuthToken: playerAuthToken,
+    navigatorKey: navigatorKey,
+    onWithdrawalCompleted: onWithdrawalCompleted,
+  );
 }
