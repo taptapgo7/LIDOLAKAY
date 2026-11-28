@@ -61,7 +61,7 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
 
   bool _loadingDashboard = false;
   bool _submittingTx = false;
-  List> _transactions = [];
+  List<Map<String, dynamic>> _transactions = [];
 
   final _playerCtrl = TextEditingController();
   final _amountCtrl = TextEditingController();
@@ -135,7 +135,7 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
       final res = await http.get(uri, headers: _headers);
       final body = jsonDecode(res.body) as Map<String, dynamic>;
       if (res.statusCode == 200 && body['success'] == true) {
-        final list = (body['data'] as List).cast>();
+        final list = (body['data'] as List).cast<Map<String, dynamic>>();
         setState(() => _transactions = list);
       }
     } catch (_) {}
@@ -498,11 +498,19 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Komisyon ou fè',
-                              style: TextStyle(fontSize: 12, color: Colors.white70),
+                            const Flexible(
+                              child: Text(
+                                'Komisyon ou fè',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, color: Colors.white70),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             SegmentedButton<String>(
+                              style: SegmentedButton<String>.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              ),
                               segments: const [
                                 ButtonSegment(value: 'day', label: Text('Jou')),
                                 ButtonSegment(value: 'month', label: Text('Mwa')),
