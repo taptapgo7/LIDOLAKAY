@@ -1,3 +1,4 @@
+import 'widgets/player_deposit_otp_listener.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -45,7 +46,8 @@ class LidoLakayApp extends StatelessWidget {
             themeMode: settings.themeMode,
             theme: AppTheme.buildTheme('light_royal'),
             darkTheme: AppTheme.buildTheme('dark_gold'),
-            home: const SplashScreen(),
+            builder: (ctx, child) => PlayerDepositOtpListener(child: child ?? const SizedBox.shrink()),
+      home: const SplashScreen(),
           );
         },
       ),

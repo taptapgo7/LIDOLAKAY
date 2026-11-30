@@ -49,7 +49,7 @@ class AgentSocketListener {
         final activeCtx = navigatorKey.currentContext;
         if (activeCtx == null) return;
 
-        showDialog>(
+        showDialog<Map<String, dynamic>?>(
           context: activeCtx,
           barrierDismissible: false,
           builder: (_) => AgentWithdrawalPinDialog(
@@ -74,7 +74,6 @@ class AgentSocketListener {
       });
     });
   }
-
   void disconnect() {
     _socket?.disconnect();
     _socket?.dispose();

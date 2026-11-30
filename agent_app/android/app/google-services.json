@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "526496298001",
+    "project_id": "lido-lakay-3659",
+    "storage_bucket": "lido-lakay-3659.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:526496298001:android:55b2dbbf6d9320ce552db0",
+        "android_client_info": {
+          "package_name": "com.example.lido_lakay_agent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCave4EyvYFfHappkUv3IChM25oMi7_0Jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:526496298001:android:cb12fddd0b8ecd0c552db0",
+        "android_client_info": {
+          "package_name": "com.example.lidolakay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCave4EyvYFfHappkUv3IChM25oMi7_0Jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:526496298001:android:2b45b40ea46a1f86552db0",
+        "android_client_info": {
+          "package_name": "com.lidolakay.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCave4EyvYFfHappkUv3IChM25oMi7_0Jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

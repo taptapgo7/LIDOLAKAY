@@ -12,7 +12,9 @@ import 'screens/dashboard/admin_shell_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {}
   runApp(const LidoLakayAdminApp());
 }
 

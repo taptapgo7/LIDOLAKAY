@@ -436,7 +436,7 @@ class _CabinsManageScreenState extends State<CabinsManageScreen> {
                     SizedBox(
                       width: 145,
                       child: DropdownButtonFormField<String>(
-                        value: _action,
+                        initialValue: _action,
                         decoration: const InputDecoration(
                           labelText: 'Operasyon',
                           border: OutlineInputBorder(),
